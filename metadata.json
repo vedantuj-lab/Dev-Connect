@@ -1,0 +1,8 @@
+{
+  "name": "DevConnect Pro",
+  "description": "Build Your Identity. Share Your Knowledge. Grow Your Network. A developer networking platform combining portfolios, technical blogging, discovery, endorsements, and real-time notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

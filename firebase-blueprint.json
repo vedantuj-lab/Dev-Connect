@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "DeveloperProfile": {
+      "title": "DeveloperProfile",
+      "description": "Public developer identity, skills, and availability profile (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "headline": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "location": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "githubHandle": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "websiteUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "skills": { "type": "array", "description": "Up to 15 technical skill names." },
+        "openToWork": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "endorsementCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "skills", "openToWork", "visibility", "endorsementCount", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private user account preferences and PII isolated from public profiles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "emailNotifications": { "type": "boolean" },
+        "connectionAlerts": { "type": "boolean" },
+        "endorsementAlerts": { "type": "boolean" },
+        "githubConnected": { "type": "boolean" },
+        "githubUsername": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailNotifications", "connectionAlerts", "endorsementAlerts", "githubConnected", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Software engineering project entry in a developer portfolio.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "repositoryUrl": { "type": "string", "maxLength": 300 },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "techStack": { "type": "array", "description": "Up to 12 technologies." },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerName", "title", "summary", "techStack", "visibility", "featured", "createdAt", "updatedAt"]
+    },
+    "TechnicalBlog": {
+      "title": "TechnicalBlog",
+      "description": "Markdown-backed technical article published by a developer.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 30000 },
+        "tags": { "type": "array", "description": "Up to 8 topic tags." },
+        "readingTimeMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorUsername", "title", "slug", "excerpt", "content", "tags", "readingTimeMinutes", "status", "createdAt", "updatedAt"]
+    },
+    "Connection": {
+      "title": "Connection",
+      "description": "Peer-to-peer developer connection request and state.",
+      "type": "object",
+      "properties": {
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "participants": { "type": "array", "description": "Exactly 2 UIDs [requesterId, recipientId]." },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterId", "requesterName", "recipientId", "recipientName", "participants", "status", "createdAt", "updatedAt"]
+    },
+    "Endorsement": {
+      "title": "Endorsement",
+      "description": "Skill endorsement given by one developer to another.",
+      "type": "object",
+      "properties": {
+        "endorserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "endorserName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "skill": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "note": { "type": "string", "maxLength": 280 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["endorserId", "endorserName", "recipientId", "skill", "visibility", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Activity alert delivered to a specific recipient developer.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["connection_request", "connection_accepted", "endorsement", "blog_published"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/developers/{developerId}": {
+      "schema": { "$ref": "#/entities/DeveloperProfile" },
+      "description": "Public developer directory profiles."
+    },
+    "/userSettings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private PII and notification settings owned by userId."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio projects owned by developers."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/TechnicalBlog" },
+      "description": "Technical blog articles and drafts."
+    },
+    "/connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/Connection" },
+      "description": "Developer network connections."
+    },
+    "/endorsements/{endorsementId}": {
+      "schema": { "$ref": "#/entities/Endorsement" },
+      "description": "Peer skill endorsements."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User activity notifications."
+    }
+  }
+}

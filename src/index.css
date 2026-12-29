@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg-primary: #000000;
+  --color-bg-secondary: #0b1020;
+  --color-surface-elevated: #111827;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a1a1aa;
+  --color-accent-blue: #4f8cff;
+  --color-accent-violet: #8b5cf6;
+}
+
+:root {
+  --bg-primary: #000000;
+  --bg-secondary: #0b1020;
+  --surface-elevated: #111827;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --accent-blue: #4f8cff;
+  --accent-violet: #8b5cf6;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-highlight: rgba(255, 255, 255, 0.18);
+  --glass-bg: rgba(11, 16, 32, 0.72);
+  --glass-elevated-bg: rgba(17, 24, 39, 0.78);
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-inter);
+    scroll-padding-top: 5rem;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #000000;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(79, 140, 255, 0.12), transparent 65%),
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(139, 92, 246, 0.08), transparent 60%);
+    background-attachment: fixed;
+    color: #ffffff;
+    font-family: var(--font-inter);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #4f8cff;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .anim-fade,
+    .anim-fade-up,
+    .anim-stagger {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  /* Glassmorphism & Elevated Surfaces */
+  .glass-surface {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 24, 39, 0.72) 0%,
+      rgba(11, 16, 32, 0.82) 100%
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .glass-panel {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 24, 39, 0.88) 0%,
+      rgba(11, 16, 32, 0.94) 100%
+    );
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 28px 70px rgba(0, 0, 0, 0.75);
+  }
+
+  .glass-interactive {
+    transition:
+      border-color 220ms var(--ease-cinematic),
+      background-color 220ms var(--ease-cinematic),
+      box-shadow 220ms var(--ease-cinematic),
+      transform 220ms var(--ease-cinematic);
+  }
+
+  .glass-interactive:hover {
+    border-color: rgba(79, 140, 255, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 56px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(79, 140, 255, 0.08);
+  }
+
+  .hairline-divider {
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+
+  .accent-gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #4f8cff 55%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Octagonal Chamfered Buttons */
+  .btn-cut {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(
+      12px 0%,
+      calc(100% - 12px) 0%,
+      100% 12px,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      12px 100%,
+      0% calc(100% - 12px),
+      0% 12px
+    );
+    transition:
+      transform 200ms var(--ease-cinematic),
+      background-color 200ms var(--ease-cinematic),
+      color 200ms var(--ease-cinematic),
+      opacity 200ms ease;
+  }
+
+  .btn-cut:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  .btn-cut-border {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    color: #ffffff;
+    clip-path: polygon(
+      12px 0%,
+      calc(100% - 12px) 0%,
+      100% 12px,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      12px 100%,
+      0% calc(100% - 12px),
+      0% 12px
+    );
+    transition:
+      transform 200ms var(--ease-cinematic),
+      background-color 200ms var(--ease-cinematic),
+      color 200ms var(--ease-cinematic),
+      opacity 200ms ease;
+  }
+
+  .btn-cut-border::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    pointer-events: none;
+    background-color: rgba(11, 16, 32, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    clip-path: polygon(
+      11px 0%,
+      calc(100% - 11px) 0%,
+      100% 11px,
+      100% calc(100% - 11px),
+      calc(100% - 11px) 100%,
+      11px 100%,
+      0% calc(100% - 11px),
+      0% 11px
+    );
+    transition: background-color 200ms var(--ease-cinematic);
+  }
+
+  .btn-cut-border > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-cut-border:not(:disabled):hover::before {
+    background-color: rgba(17, 24, 39, 0.9);
+  }
+
+  .btn-cut-border:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  .btn-cut-sm {
+    clip-path: polygon(
+      8px 0%,
+      calc(100% - 8px) 0%,
+      100% 8px,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      8px 100%,
+      0% calc(100% - 8px),
+      0% 8px
+    );
+  }
+
+  .btn-cut-border.btn-cut-sm::before {
+    clip-path: polygon(
+      7px 0%,
+      calc(100% - 7px) 0%,
+      100% 7px,
+      100% calc(100% - 7px),
+      calc(100% - 7px) 100%,
+      7px 100%,
+      0% calc(100% - 7px),
+      0% 7px
+    );
+  }
+
+  /* Cinematic Motion Utilities */
+  .anim-fade {
+    animation: fadeIn 1s var(--ease-cinematic) both;
+  }
+
+  .anim-fade-up {
+    animation: fadeUp 0.8s var(--ease-cinematic) both;
+  }
+
+  .anim-stagger {
+    animation: fadeUp 0.8s var(--ease-cinematic) calc(var(--stagger, 0) * 90ms) both;
+  }
+
+  .anim-stagger:nth-child(2) {
+    animation-delay: calc(var(--stagger, 1) * 90ms);
+  }
+
+  .anim-stagger:nth-child(3) {
+    animation-delay: calc(var(--stagger, 2) * 90ms);
+  }
+
+  .anim-stagger:nth-child(4) {
+    animation-delay: calc(var(--stagger, 3) * 90ms);
+  }
+
+  .anim-stagger:nth-child(5) {
+    animation-delay: calc(var(--stagger, 4) * 90ms);
+  }
+
+  .anim-stagger:nth-child(6) {
+    animation-delay: calc(var(--stagger, 5) * 90ms);
+  }
+
+  /* Markdown Syntax Highlighting */
+  .markdown-prose .hljs {
+    color: #ffffff;
+    background: transparent;
+  }
+  .markdown-prose .hljs-comment,
+  .markdown-prose .hljs-quote {
+    color: #71717a;
+    font-style: italic;
+  }
+  .markdown-prose .hljs-keyword,
+  .markdown-prose .hljs-selector-tag,
+  .markdown-prose .hljs-subst {
+    color: #4f8cff;
+    font-weight: 500;
+  }
+  .markdown-prose .hljs-string,
+  .markdown-prose .hljs-doctag,
+  .markdown-prose .hljs-regexp {
+    color: #6ee7b7;
+  }
+  .markdown-prose .hljs-title,
+  .markdown-prose .hljs-section,
+  .markdown-prose .hljs-title.function_,
+  .markdown-prose .hljs-function {
+    color: #8b5cf6;
+  }
+  .markdown-prose .hljs-number,
+  .markdown-prose .hljs-literal,
+  .markdown-prose .hljs-variable,
+  .markdown-prose .hljs-template-variable,
+  .markdown-prose .hljs-type,
+  .markdown-prose .hljs-built_in {
+    color: #fcd34d;
+  }
+  .markdown-prose .hljs-attr,
+  .markdown-prose .hljs-attribute,
+  .markdown-prose .hljs-property {
+    color: #93c5fd;
+  }
+  .markdown-prose .hljs-addition {
+    color: #6ee7b7;
+  }
+  .markdown-prose .hljs-deletion {
+    color: #fda4af;
+  }
+}

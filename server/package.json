@@ -1,0 +1,10 @@
+{
+  "name": "@devconnect/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/app.ts",
+  "scripts": {
+    "prisma:generate": "prisma generate --schema=./prisma/schema.prisma"
+  }
+}

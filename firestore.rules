@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 60));
+    }
+
+    // Validation blueprints
+    function isValidDeveloperProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'displayName', 'skills', 'openToWork',
+          'visibility', 'endorsementCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'displayName', 'headline', 'bio', 'location',
+          'githubHandle', 'websiteUrl', 'avatarUrl', 'skills', 'openToWork',
+          'visibility', 'endorsementCount', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.uid, 1, 128)
+        && isBoundedString(data.username, 2, 40)
+        && data.username.matches('^[a-zA-Z0-9_\\-]+$')
+        && isBoundedString(data.displayName, 1, 80)
+        && (!('headline' in data) || isBoundedString(data.headline, 0, 140))
+        && (!('bio' in data) || isBoundedString(data.bio, 0, 1000))
+        && (!('location' in data) || isBoundedString(data.location, 0, 80))
+        && (!('githubHandle' in data) || isBoundedString(data.githubHandle, 0, 60))
+        && (!('websiteUrl' in data) || isBoundedString(data.websiteUrl, 0, 240))
+        && (!('avatarUrl' in data) || isBoundedString(data.avatarUrl, 0, 500))
+        && isValidStringList(data.skills, 15)
+        && data.openToWork is bool
+        && data.visibility in ['public', 'private']
+        && data.endorsementCount is int
+        && data.endorsementCount >= 0
+        && data.endorsementCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'emailNotifications', 'connectionAlerts',
+          'endorsementAlerts', 'githubConnected', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'emailNotifications', 'connectionAlerts',
+          'endorsementAlerts', 'githubConnected', 'githubUsername', 'updatedAt'
+        ])
+        && isBoundedString(data.uid, 1, 128)
+        && isBoundedString(data.email, 3, 200)
+        && data.emailNotifications is bool
+        && data.connectionAlerts is bool
+        && data.endorsementAlerts is bool
+        && data.githubConnected is bool
+        && (!('githubUsername' in data) || isBoundedString(data.githubUsername, 0, 60))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ownerName', 'title', 'summary', 'techStack',
+          'visibility', 'featured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ownerName', 'title', 'summary', 'repositoryUrl',
+          'liveUrl', 'techStack', 'visibility', 'featured', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.ownerId, 1, 128)
+        && isBoundedString(data.ownerName, 1, 80)
+        && isBoundedString(data.title, 2, 100)
+        && isBoundedString(data.summary, 10, 1200)
+        && (!('repositoryUrl' in data) || isBoundedString(data.repositoryUrl, 0, 300))
+        && (!('liveUrl' in data) || isBoundedString(data.liveUrl, 0, 300))
+        && isValidStringList(data.techStack, 12)
+        && data.visibility in ['public', 'private']
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTechnicalBlog(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'authorUsername', 'title', 'slug',
+          'excerpt', 'content', 'tags', 'readingTimeMinutes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'authorUsername', 'title', 'slug',
+          'excerpt', 'content', 'tags', 'readingTimeMinutes', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.authorId, 1, 128)
+        && isBoundedString(data.authorName, 1, 80)
+        && isBoundedString(data.authorUsername, 2, 40)
+        && isBoundedString(data.title, 3, 140)
+        && isBoundedString(data.slug, 3, 160)
+        && isBoundedString(data.excerpt, 10, 400)
+        && isBoundedString(data.content, 20, 30000)
+        && isValidStringList(data.tags, 8)
+        && data.readingTimeMinutes is int
+        && data.readingTimeMinutes >= 1
+        && data.readingTimeMinutes <= 180
+        && data.status in ['draft', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnection(data) {
+      return data.keys().hasAll([
+          'requesterId', 'requesterName', 'recipientId', 'recipientName',
+          'participants', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'requesterId', 'requesterName', 'recipientId', 'recipientName',
+          'participants', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.requesterId, 1, 128)
+        && isBoundedString(data.requesterName, 1, 80)
+        && isBoundedString(data.recipientId, 1, 128)
+        && isBoundedString(data.recipientName, 1, 80)
+        && data.requesterId != data.recipientId
+        && data.participants is list
+        && data.participants.size() == 2
+        && data.participants[0] is string
+        && data.participants[1] is string
+        && data.requesterId in data.participants
+        && data.recipientId in data.participants
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEndorsement(data) {
+      return data.keys().hasAll([
+          'endorserId', 'endorserName', 'recipientId', 'skill', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'endorserId', 'endorserName', 'recipientId', 'skill', 'note', 'visibility', 'createdAt'
+        ])
+        && isBoundedString(data.endorserId, 1, 128)
+        && isBoundedString(data.endorserName, 1, 80)
+        && isBoundedString(data.recipientId, 1, 128)
+        && data.endorserId != data.recipientId
+        && isBoundedString(data.skill, 1, 50)
+        && (!('note' in data) || isBoundedString(data.note, 0, 280))
+        && data.visibility == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'recipientId', 'actorId', 'actorName', 'type', 'message', 'read', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'recipientId', 'actorId', 'actorName', 'type', 'message', 'read', 'createdAt'
+        ])
+        && isBoundedString(data.recipientId, 1, 128)
+        && isBoundedString(data.actorId, 1, 128)
+        && isBoundedString(data.actorName, 1, 80)
+        && data.type in ['connection_request', 'connection_accepted', 'endorsement', 'blog_published']
+        && isBoundedString(data.message, 1, 280)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public developer profiles (zero PII)
+    match /developers/{developerId} {
+      allow get: if isValidId(developerId) && (
+        existing().visibility == 'public' || isOwner(existing().uid)
+      );
+      allow list: if existing().visibility == 'public' || (isSignedIn() && existing().uid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(developerId)
+        && developerId == request.auth.uid
+        && isValidDeveloperProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().endorsementCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(developerId)
+        && isOwner(existing().uid)
+        && isValidDeveloperProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'displayName', 'headline', 'bio', 'location',
+          'githubHandle', 'websiteUrl', 'avatarUrl', 'skills', 'openToWork',
+          'visibility', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(developerId) && isOwner(existing().uid);
+    }
+
+    // 2. Private user settings & PII
+    match /userSettings/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserSettings(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSettings(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'emailNotifications', 'connectionAlerts',
+          'endorsementAlerts', 'githubConnected', 'githubUsername', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // 3. Portfolio projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        existing().visibility == 'public' || isOwner(existing().ownerId)
+      );
+      allow list: if existing().visibility == 'public' || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidPortfolioProject(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isOwner(existing().ownerId)
+        && isValidPortfolioProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerName', 'title', 'summary', 'repositoryUrl', 'liveUrl',
+          'techStack', 'visibility', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isOwner(existing().ownerId);
+    }
+
+    // 4. Technical blogs
+    match /blogs/{blogId} {
+      allow get: if isValidId(blogId) && (
+        existing().status == 'published' || isOwner(existing().authorId)
+      );
+      allow list: if existing().status == 'published' || (isSignedIn() && existing().authorId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(blogId)
+        && isValidTechnicalBlog(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(blogId)
+        && isOwner(existing().authorId)
+        && isValidTechnicalBlog(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName', 'authorUsername', 'title', 'slug', 'excerpt',
+          'content', 'tags', 'readingTimeMinutes', 'status', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(blogId) && isOwner(existing().authorId);
+    }
+
+    // 5. Developer connections
+    match /connections/{connectionId} {
+      allow get: if isValidId(connectionId) && isSignedIn() && request.auth.uid in existing().participants;
+      allow list: if isSignedIn() && request.auth.uid in existing().participants;
+      allow create: if isVerifiedUser()
+        && isValidId(connectionId)
+        && isValidConnection(incoming())
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(connectionId)
+        && isOwner(existing().recipientId)
+        && existing().status == 'pending'
+        && isValidConnection(incoming())
+        && incoming().requesterId == existing().requesterId
+        && incoming().requesterName == existing().requesterName
+        && incoming().recipientId == existing().recipientId
+        && incoming().recipientName == existing().recipientName
+        && incoming().participants == existing().participants
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['accepted', 'declined']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(connectionId)
+        && (isOwner(existing().requesterId) || isOwner(existing().recipientId));
+    }
+
+    // 6. Skill endorsements
+    match /endorsements/{endorsementId} {
+      allow get: if isValidId(endorsementId) && (
+        existing().visibility == 'public' || isOwner(existing().endorserId) || isOwner(existing().recipientId)
+      );
+      allow list: if existing().visibility == 'public' || (
+        isSignedIn() && (existing().endorserId == request.auth.uid || existing().recipientId == request.auth.uid)
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(endorsementId)
+        && isValidEndorsement(incoming())
+        && incoming().endorserId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(endorsementId) && isOwner(existing().endorserId);
+    }
+
+    // 7. Real-time notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isOwner(existing().recipientId);
+      allow list: if isSignedIn() && existing().recipientId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().actorId == request.auth.uid
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(notificationId)
+        && isOwner(existing().recipientId)
+        && isValidNotification(incoming())
+        && incoming().recipientId == existing().recipientId
+        && incoming().actorId == existing().actorId
+        && incoming().actorName == existing().actorName
+        && incoming().type == existing().type
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isVerifiedUser() && isValidId(notificationId) && isOwner(existing().recipientId);
+    }
+  }
+}
